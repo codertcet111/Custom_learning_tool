@@ -70,20 +70,17 @@ Example modes for demo: `song`, `story`, `movie_scene`, `sports_commentary`, `el
 └───────┬─────────────────────────────┬───────────────────────┘
         │                             │
 ┌───────▼────────┐          ┌─────────▼──────────────────────┐
-│  SQLite        │          │  AI layer (agents / chains)    │
-│  metadata      │          │  Groq ChatGroq via LangChain   │
-│  original text │          │  • Ingest pipeline             │
-│  conversations │          │  • Retriever (RAG)             │
-│  quiz scores   │          │  • Transformer                 │
-└────────────────┘          │  • Question gen                │
-                            │  • Answer grader               │
-                            │  • Feedback rewriter           │
+│  Folder store  │          │  AI layer (agents / chains)    │
+│  data/pdfs/    │          │  Groq ChatGroq via LangChain   │
+│  meta + text   │          │  • Ingest pipeline             │
+│  history.json  │          │  • Retriever (RAG)             │
+└────────────────┘          │  • Transformer                 │
+                            │  • Question gen / grader       │
                             └─────────┬──────────────────────┘
                                       │
                             ┌─────────▼──────────────────────┐
                             │  Local vector DB (Chroma)      │
                             │  data/vectordb/                │
-                            │  + data/uploads/*.pdf          │
                             └────────────────────────────────┘
 ```
 
@@ -93,9 +90,8 @@ Example modes for demo: `song`, `story`, `movie_scene`, `sports_commentary`, `el
 Custom_learning_tool/
 ├── main.py                 # app factory, mount static, include routers
 ├── config.py               # load_dotenv + env validation (GROQ_*)
-├── db/
-│   ├── schema.sql / models.py
-│   └── repository.py       # sessions, messages, quiz_attempts
+├── storage/
+│   └── file_store.py       # folder store: meta/text/history per PDF
 ├── ingest/
 │   ├── pdf_loader.py       # pypdf extract
 │   └── chunker.py
@@ -120,60 +116,36 @@ Custom_learning_tool/
 
 ## 4. Data model (local)
 
-### SQLite (source of truth for app state)
+### Folder store (demo source of truth — no SQL)
 
-**`pdfs`**
+```text
+data/pdfs/{pdf_id}/
+  meta.json        # id, filename, title, page/chunk counts, created_at
+  original.txt     # full extracted text (alongside RAG)
+  document.pdf     # uploaded binary
+  history.json     # chat / quiz turns, style choice, scores
+```
 
-| Column | Notes |
-|--------|--------|
-| `id` | UUID |
-| `filename` | original name |
-| `storage_path` | under `data/uploads/` |
-| `title` | derived or user-editable |
-| `original_text` | full extracted text (keep alongside RAG) |
-| `created_at` | |
+`history.json` entries are append-only event objects, e.g.:
 
-**`sessions`** (one active learning session per PDF tab)
+```json
+{
+  "at": "2026-07-25T17:00:00+00:00",
+  "type": "quiz_attempt",
+  "question": "...",
+  "user_answer": "...",
+  "is_correct": false,
+  "feedback_text": "..."
+}
+```
 
-| Column | Notes |
-|--------|--------|
-| `id` | UUID |
-| `pdf_id` | FK |
-| `style_mode` | song / story / movie / … |
-| `style_notes` | optional |
-| `current_section_index` | which lesson slice |
-| `created_at`, `updated_at` | |
-
-**`messages`** (conversation thread inside a session)
-
-| Column | Notes |
-|--------|--------|
-| `id` | |
-| `session_id` | |
-| `role` | `system` / `assistant` / `user` / `quiz` / `feedback` |
-| `content` | |
-| `meta_json` | e.g. `{question_id, correct}` |
-| `created_at` | |
-
-**`quiz_attempts`**
-
-| Column | Notes |
-|--------|--------|
-| `id` | |
-| `session_id` | |
-| `question` | shown to user |
-| `expected_answer` | stored server-side; do not leak early in UI |
-| `user_answer` | |
-| `is_correct` | bool from grader |
-| `grader_rationale` | short LLM explanation |
-| `feedback_text` | style-matched teach-back |
-| `created_at` | |
+Session fields (`style_mode`, section index, etc.) live in `meta.json` and/or history events for the prototype.
 
 ### Vector DB (Chroma)
 
 - Collection per `pdf_id` (or one collection with `pdf_id` metadata filter).
 - Each chunk: `text`, `embedding`, metadata `{pdf_id, chunk_index, page, source}`.
-- **Original PDF text also in SQLite** — RAG is for retrieval; SQLite holds the canonical full document for audit / “show original excerpt”.
+- **Original PDF text also in `original.txt`** — RAG is for retrieval; the folder holds the canonical full document for audit / “show original excerpt”.
 
 ---
 
@@ -208,7 +180,7 @@ Map product pieces to common AI/MLOps vocabulary so demos and docs stay clear.
 - **Store:** **vector database** (Chroma on disk).
 - **Retrieve:** top-k similarity for the current section / question context.
 - **Augment:** retrieved chunks go into the LLM prompt as **grounding context** (reduces hallucination).
-- Keep **hybrid memory**: vector chunks + full `original_text` in SQLite.
+- Keep **hybrid memory**: vector chunks (Chroma) + full `original.txt` on disk.
 
 ### 6.2 Agents vs chains
 
@@ -256,7 +228,7 @@ Optional later: content filters, allowlists for style modes, rate limits.
 - **Groundedness / faithfulness** — transformed lesson still true to PDF.
 - **Context window** — only send top-k chunks + current Q/A.
 - **System prompt / user prompt / tool calling**.
-- **Short-term memory** — session message thread; **long-term** — SQLite + vector store.
+- **Short-term memory** — session message thread; **long-term** — `history.json` + Chroma.
 - **Evals** — small golden set of (PDF snippet, question, answer) to smoke-test grader.
 - **Observability** — log agent name, latency, token usage (print/structured logs for demo).
 - **Human-in-the-loop** — user chooses style and when to Next/Close.
@@ -297,7 +269,7 @@ llm_strict = ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL, temperature=0.0)  
 
 ### Lesson view
 
-- **Original excerpt** (from SQLite / chunk window).
+- **Original excerpt** (from `original.txt` / chunk window).
 - **Transformed lesson** (from Transformer agent).
 - CTA: **Start quiz** → modal.
 
@@ -321,36 +293,36 @@ Keep styling consistent with the existing dark scaffold in `static/index.html`; 
 - [x] FastAPI + `static/index.html` + `/api/health`
 - [x] This plan
 
-### Phase 1 — Ingest + local RAG ✅ (current)
+### Phase 1 — Ingest + local RAG ✅
 
-- [x] Upload endpoint + save PDF to `data/uploads/`
-- [x] Extract text (`pypdf`), persist `original_text` in SQLite
+- [x] Upload endpoint + save PDF under `data/pdfs/{id}/`
+- [x] Extract text (`pypdf`), persist `original.txt` + `meta.json` in folder store
 - [x] Chunk + embed + Chroma persist (`rag/store.py`)
 - [x] List / detail / delete PDFs API + per-PDF tabs UI
-- [x] RAG search endpoint + UI smoke tester (`GET /api/pdfs/{id}/search`)
+- [x] RAG search endpoint (`GET /api/pdfs/{id}/search`)
 - [x] Demo page-cap guardrail (`MAX_PDF_PAGES`)
 
-### Phase 2 — Learning style + lesson
+### Phase 2 — Learning style + lesson ✅
 
-- [ ] Create session with `style_mode`
-- [ ] Retrieve section chunks
-- [ ] Transformer agent → transformed lesson
-- [ ] Lesson API + split UI
+- [x] Create session with `style_mode` (`POST /api/pdfs/{id}/session`)
+- [x] Retrieve section chunks (RAG) + section window from `original.txt`
+- [x] Transformer agent → transformed lesson
+- [x] Lesson API + split UI (original vs transformed)
 
-### Phase 3 — Quiz loop
+### Phase 3 — Quiz loop ✅
 
-- [ ] Questioner agent (JSON)
-- [ ] Grader LLM-as-judge
-- [ ] Feedback rewriter
-- [ ] Modal UI: Next / Close
-- [ ] Persist `messages` + `quiz_attempts`
+- [x] Questioner agent (JSON)
+- [x] Grader LLM-as-judge
+- [x] Feedback rewriter
+- [x] Modal UI: Next / Close (no max)
+- [x] Persist attempts in `history.json` (+ server-only `pending_quiz.json`)
 
-### Phase 4 — Demo polish
+### Phase 4 — Demo polish ✅
 
-- [ ] Multi-tab UX polish + empty states
-- [ ] Basic guardrails (injection wrapper, schema validation, page cap)
-- [ ] Tiny eval script for grader smoke tests
-- [ ] README screenshots / demo script (2–3 minute path)
+- [x] Multi-tab UX + empty states + activity history panel
+- [x] Guardrails: document wrap, JSON schema parse, page cap, no early answer leak
+- [x] Tiny eval script: `scripts/eval_grader.py`
+- [x] README demo script (2–3 minute path)
 
 ---
 
@@ -372,7 +344,8 @@ Keep styling consistent with the existing dark scaffold in `static/index.html`; 
 |-------|----------------------|-------|
 | Vector DB | Chroma persistent local | pgvector / Qdrant |
 | Embeddings | `sentence-transformers` local | Groq/OpenAI embeddings API |
-| App DB | SQLite | Postgres |
+| App DB | **Folder store** (`data/pdfs/`) — demo simplicity | SQL later if needed |
+
 | Frontend | Single `index.html` + vanilla JS | React if UI grows |
 | Agent orchestration | Sequential chains | LangGraph multi-agent |
 | Question count | Unlimited; user-driven | Spaced repetition / mastery score |
@@ -380,7 +353,7 @@ Keep styling consistent with the existing dark scaffold in `static/index.html`; 
 
 ---
 
-## 11. Env checklist before Phase 1 coding
+## 11. Run checklist
 
 ```bash
 cd ~/work/Custom_learning_tool
@@ -389,6 +362,8 @@ cp .env.example .env   # if needed
 # set GROQ_API_KEY in .env
 pip install -U -r requirements.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8001
+# optional grader smoke:
+PYTHONPATH=. python scripts/eval_grader.py
 ```
 
 ---

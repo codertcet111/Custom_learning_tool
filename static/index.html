@@ -19,222 +19,81 @@
       --radius: 10px;
       --font: "Segoe UI", system-ui, sans-serif;
     }
-
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      height: 100%;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .app {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      height: 100%;
-    }
-
+    html, body { margin: 0; height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); }
+    .app { display: grid; grid-template-rows: auto 1fr; height: 100%; }
     .topbar {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--panel);
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap;
     }
-
-    .brand {
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 0.4rem;
-      flex: 1;
-      overflow-x: auto;
-      min-width: 0;
-    }
-
+    .brand { font-weight: 700; white-space: nowrap; }
+    .tabs { display: flex; gap: 0.4rem; flex: 1; overflow-x: auto; min-width: 0; }
     .tab {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 0.45rem 0.75rem;
-      cursor: pointer;
-      font: inherit;
-      white-space: nowrap;
-      max-width: 220px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      border-radius: 8px; padding: 0.45rem 0.75rem; cursor: pointer; font: inherit;
+      white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis;
     }
-    .tab.active {
-      border-color: var(--accent);
-      background: #1e3a5f;
-    }
-
+    .tab.active { border-color: var(--accent); background: #1e3a5f; }
     .btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 0.5rem 0.85rem;
-      cursor: pointer;
-      font: inherit;
-      white-space: nowrap;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      border-radius: 8px; padding: 0.5rem 0.85rem; cursor: pointer; font: inherit;
     }
     .btn:hover { border-color: var(--accent); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    .btn-danger {
-      border-color: #6b3030;
-      color: #ffb4b4;
-    }
-
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--warn);
-      flex-shrink: 0;
-    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn-danger { border-color: #6b3030; color: #ffb4b4; }
+    .status { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
     .dot.ok { background: var(--ok); }
     .dot.err { background: var(--danger); }
-
-    .main {
-      display: grid;
-      grid-template-columns: 1fr;
-      min-height: 0;
-    }
-
-    .empty, .panel {
-      padding: 1.25rem;
-      min-height: 0;
-      overflow: auto;
-    }
-
-    .empty {
-      color: var(--muted);
-      max-width: 640px;
-      margin: 2rem auto;
-      line-height: 1.55;
-    }
-
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem 1rem;
-      margin-bottom: 1rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
+    .main { min-height: 0; overflow: auto; padding: 1rem; }
+    .empty { max-width: 640px; margin: 2rem auto; color: var(--muted); line-height: 1.55; }
+    .error { color: #ffb4b4; font-size: 0.9rem; margin: 0.5rem 0; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
     .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      font-size: 0.8rem;
+      display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); font-size: 0.8rem; color: var(--muted);
     }
-    .badge.warn {
-      border-color: #6b5a20;
-      color: #e6c76a;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      min-height: 0;
-    }
-    @media (max-width: 900px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
+    .badge.warn { border-color: #6b5a20; color: #e6c76a; }
+    .badge.ok { border-color: #2f6b4f; color: #8fd6b2; }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      min-height: 280px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1rem; margin-bottom: 1rem;
     }
-    .card h2 {
-      margin: 0 0 0.75rem;
-      font-size: 1rem;
+    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .scrollbox {
+      white-space: pre-wrap; line-height: 1.5; font-size: 0.92rem; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem; min-height: 180px;
+      max-height: 320px; overflow: auto;
     }
-
-    .preview, .hits {
-      flex: 1;
-      overflow: auto;
-      white-space: pre-wrap;
-      line-height: 1.5;
-      color: var(--text);
-      font-size: 0.92rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.85rem;
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
+    select, input[type="text"], textarea {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 8px; padding: 0.55rem 0.75rem; font: inherit;
     }
-
-    .search-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-    .search-row input {
-      flex: 1;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 0.55rem 0.75rem;
-      font: inherit;
-    }
-
-    .hit {
-      border-bottom: 1px solid var(--border);
-      padding: 0.65rem 0;
-    }
-    .hit:last-child { border-bottom: 0; }
-    .hit-meta {
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .error {
-      color: #ffb4b4;
-      margin: 0.5rem 0 0;
-      font-size: 0.9rem;
-    }
-
+    select, input[type="text"] { min-width: 160px; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .history { max-height: 220px; overflow: auto; }
+    .hist-item { border-bottom: 1px solid var(--border); padding: 0.55rem 0; font-size: 0.88rem; }
+    .hist-item:last-child { border-bottom: 0; }
+    .hist-meta { color: var(--muted); font-size: 0.78rem; margin-bottom: 0.25rem; }
     #file-input { display: none; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: center; justify-content: center; padding: 1rem; z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(640px, 100%); max-height: 90vh; overflow: auto; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem;
+    }
+    .modal h3 { margin: 0 0 0.75rem; }
+    .result.ok { color: #8fd6b2; }
+    .result.bad { color: #ffb4b4; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -244,75 +103,115 @@
       <div class="tabs" id="tabs"></div>
       <button class="btn btn-primary" id="btn-upload" type="button">+ Upload PDF</button>
       <input id="file-input" type="file" accept="application/pdf,.pdf" />
-      <div class="status">
-        <span class="dot" id="dot"></span>
-        <span id="health-text">Checking…</span>
-      </div>
+      <div class="status"><span class="dot" id="dot"></span><span id="health-text">Checking…</span></div>
     </header>
 
     <main class="main">
       <section class="empty" id="empty">
-        <p><strong style="color:var(--text)">Phase 1 — Upload + local RAG</strong></p>
-        <p>Upload a PDF to extract text, store the original content in SQLite, and index chunks into a local Chroma vector DB. Each PDF opens in its own tab.</p>
-        <p>Use the RAG search box to verify retrieval before learning-style transforms (Phase 2).</p>
+        <p><strong style="color:var(--text)">Turn boring PDFs into songs, stories, or movie scenes</strong></p>
+        <p>Upload a PDF → pick a learning style → read the transformed lesson → quiz yourself. Answers are graded by Groq for meaning, not exact wording.</p>
       </section>
 
-      <section class="panel" id="panel" hidden>
-        <div class="actions">
-          <button class="btn btn-danger" id="btn-delete" type="button">Delete PDF</button>
-        </div>
-        <div class="meta" id="meta"></div>
+      <section id="panel" hidden>
         <p class="error" id="error" hidden></p>
-        <div class="grid-2">
-          <article class="card">
-            <h2>Original excerpt</h2>
-            <div class="preview" id="preview"></div>
-          </article>
-          <article class="card">
-            <h2>Test RAG retrieval</h2>
-            <div class="search-row">
-              <input id="query" type="text" placeholder="Ask something about this PDF…" />
-              <button class="btn btn-primary" id="btn-search" type="button">Search</button>
+        <div class="meta" id="meta"></div>
+
+        <section class="card" id="style-card">
+          <h2>1. How do you want to learn this?</h2>
+          <div class="row">
+            <select id="style-mode"></select>
+            <input id="style-notes" type="text" placeholder="Optional notes (required for custom)" style="flex:1;min-width:220px" />
+            <button class="btn btn-primary" id="btn-style" type="button">Save style</button>
+          </div>
+          <p class="muted">This preference drives the lesson rewrite and quiz feedback tone.</p>
+        </section>
+
+        <section class="card" id="lesson-card" hidden>
+          <h2>2. Lesson — original vs transformed</h2>
+          <div class="row">
+            <button class="btn btn-primary" id="btn-lesson" type="button">Generate / refresh lesson</button>
+            <button class="btn" id="btn-next-section" type="button">Next section</button>
+            <button class="btn btn-primary" id="btn-quiz" type="button">Start quiz</button>
+            <button class="btn btn-danger" id="btn-delete" type="button">Delete PDF</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h2>Original excerpt</h2>
+              <div class="scrollbox" id="original"></div>
             </div>
-            <div class="hits" id="hits">Run a query to see top matching chunks.</div>
-          </article>
-        </div>
+            <div>
+              <h2>Transformed lesson</h2>
+              <div class="scrollbox" id="transformed"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Activity history (this PDF tab)</h2>
+          <div class="history" id="history">No activity yet.</div>
+        </section>
       </section>
     </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3>Quiz check</h3>
+      <p class="muted" id="quiz-meta"></p>
+      <p id="quiz-question" style="white-space:pre-wrap;line-height:1.45"></p>
+      <textarea id="quiz-answer" placeholder="Type your answer in your own words…"></textarea>
+      <p class="result" id="quiz-result" hidden></p>
+      <div class="scrollbox" id="quiz-feedback" hidden style="max-height:180px;min-height:0;margin-top:0.75rem"></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-submit" type="button">Submit answer</button>
+        <button class="btn" id="btn-next-q" type="button" hidden>Next question</button>
+        <button class="btn" id="btn-close-quiz" type="button">Close</button>
+      </div>
+    </div>
   </div>
 
   <script>
     const state = {
       pdfs: [],
       activeId: null,
-      uploading: false,
+      styles: {},
+      attemptId: null,
+      busy: false,
     };
 
+    const $ = (id) => document.getElementById(id);
     const els = {
-      tabs: document.getElementById("tabs"),
-      empty: document.getElementById("empty"),
-      panel: document.getElementById("panel"),
-      meta: document.getElementById("meta"),
-      preview: document.getElementById("preview"),
-      hits: document.getElementById("hits"),
-      query: document.getElementById("query"),
-      error: document.getElementById("error"),
-      healthText: document.getElementById("health-text"),
-      dot: document.getElementById("dot"),
-      fileInput: document.getElementById("file-input"),
-      btnUpload: document.getElementById("btn-upload"),
-      btnSearch: document.getElementById("btn-search"),
-      btnDelete: document.getElementById("btn-delete"),
+      tabs: $("tabs"), empty: $("empty"), panel: $("panel"), meta: $("meta"),
+      error: $("error"), healthText: $("health-text"), dot: $("dot"),
+      fileInput: $("file-input"), btnUpload: $("btn-upload"),
+      styleMode: $("style-mode"), styleNotes: $("style-notes"), btnStyle: $("btn-style"),
+      lessonCard: $("lesson-card"), original: $("original"), transformed: $("transformed"),
+      btnLesson: $("btn-lesson"), btnNextSection: $("btn-next-section"),
+      btnQuiz: $("btn-quiz"), btnDelete: $("btn-delete"), history: $("history"),
+      modal: $("modal"), quizMeta: $("quiz-meta"), quizQuestion: $("quiz-question"),
+      quizAnswer: $("quiz-answer"), quizResult: $("quiz-result"), quizFeedback: $("quiz-feedback"),
+      btnSubmit: $("btn-submit"), btnNextQ: $("btn-next-q"), btnCloseQuiz: $("btn-close-quiz"),
     };
 
     function showError(msg) {
-      if (!msg) {
-        els.error.hidden = true;
-        els.error.textContent = "";
-        return;
-      }
+      if (!msg) { els.error.hidden = true; els.error.textContent = ""; return; }
       els.error.hidden = false;
-      els.error.textContent = msg;
+      els.error.textContent = typeof msg === "string" ? msg : JSON.stringify(msg);
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = data.detail;
+        throw new Error(typeof detail === "string" ? detail : (detail ? JSON.stringify(detail) : res.statusText));
+      }
+      return data;
     }
 
     function renderTabs() {
@@ -328,10 +227,48 @@
       }
     }
 
+    function renderMeta(pdf) {
+      const bits = [
+        `${pdf.pages_indexed}/${pdf.page_count} pages`,
+        `${pdf.chunk_count} chunks`,
+        pdf.style_mode ? `style: ${pdf.style_mode}` : "style: not set",
+      ];
+      els.meta.innerHTML = bits.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("");
+      if (pdf.truncated) els.meta.innerHTML += `<span class="badge warn">Truncated for demo</span>`;
+      if (pdf.has_lesson) els.meta.innerHTML += `<span class="badge ok">Lesson ready</span>`;
+    }
+
+    function renderHistory(events) {
+      if (!events || !events.length) {
+        els.history.textContent = "No activity yet.";
+        return;
+      }
+      const interesting = events.filter(e =>
+        ["style_selected", "lesson_generated", "quiz_question", "quiz_attempt"].includes(e.type)
+      ).slice(-30).reverse();
+      els.history.innerHTML = interesting.map(e => {
+        let body = "";
+        if (e.type === "style_selected") body = `Style set to <b>${escapeHtml(e.style_mode)}</b>`;
+        else if (e.type === "lesson_generated") body = `Lesson section ${e.section_index} generated`;
+        else if (e.type === "quiz_question") body = `Q: ${escapeHtml(e.question || "")}`;
+        else if (e.type === "quiz_attempt") {
+          const mark = e.is_correct ? "Correct" : "Incorrect";
+          body = `<span class="${e.is_correct ? "result ok" : "result bad"}">${mark}</span> — ${escapeHtml(e.user_answer || "")}`;
+        }
+        return `<div class="hist-item"><div class="hist-meta">${escapeHtml(e.type)} · ${escapeHtml(e.at || "")}</div>${body}</div>`;
+      }).join("");
+    }
+
+    async function loadStyles() {
+      const data = await api("/api/styles");
+      state.styles = data.descriptions || {};
+      els.styleMode.innerHTML = (data.styles || []).map(s =>
+        `<option value="${s}">${s}${state.styles[s] ? " — " + state.styles[s] : ""}</option>`
+      ).join("");
+    }
+
     async function loadList(preferredId) {
-      const res = await fetch("/api/pdfs");
-      if (!res.ok) throw new Error("Failed to list PDFs");
-      state.pdfs = await res.json();
+      state.pdfs = await api("/api/pdfs");
       const nextId = preferredId
         || (state.activeId && state.pdfs.some(p => p.id === state.activeId) ? state.activeId : null)
         || (state.pdfs[0] && state.pdfs[0].id)
@@ -349,115 +286,184 @@
       showError("");
       state.activeId = id;
       renderTabs();
-      const res = await fetch(`/api/pdfs/${id}`);
-      if (!res.ok) {
-        showError("Could not load PDF details.");
-        return;
-      }
-      const pdf = await res.json();
+      const pdf = await api(`/api/pdfs/${id}`);
       els.empty.hidden = true;
       els.panel.hidden = false;
+      renderMeta(pdf);
 
-      const badges = [
-        `${pdf.pages_indexed}/${pdf.page_count} pages indexed`,
-        `${pdf.chunk_count} chunks`,
-        `${pdf.char_count} chars`,
-      ];
-      els.meta.innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join("");
-      if (pdf.truncated) {
-        els.meta.innerHTML += `<span class="badge warn">Truncated to first pages (demo cap)</span>`;
+      if (pdf.style_mode) els.styleMode.value = pdf.style_mode;
+      els.styleNotes.value = pdf.style_notes || "";
+      els.lessonCard.hidden = !pdf.style_mode;
+
+      if (pdf.lesson_cache && pdf.lesson_cache.transformed) {
+        els.original.textContent = pdf.lesson_cache.original_excerpt || pdf.original_preview || "";
+        els.transformed.textContent = pdf.lesson_cache.transformed;
+      } else {
+        els.original.textContent = pdf.original_preview || "(Generate a lesson to load a section excerpt)";
+        els.transformed.textContent = pdf.style_mode
+          ? "Click “Generate / refresh lesson” to create your styled version."
+          : "Pick a learning style first.";
       }
 
-      els.preview.textContent = pdf.original_preview
-        + (pdf.original_preview_truncated ? "\n\n… (preview truncated)" : "");
-      els.hits.textContent = "Run a query to see top matching chunks.";
-      els.query.value = "";
+      const hist = await api(`/api/pdfs/${id}/history`);
+      renderHistory(hist.history || []);
+    }
+
+    async function saveStyle() {
+      if (!state.activeId) return;
+      showError("");
+      setBusy(true);
+      try {
+        await api(`/api/pdfs/${state.activeId}/session`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            style_mode: els.styleMode.value,
+            style_notes: els.styleNotes.value,
+          }),
+        });
+        await selectPdf(state.activeId);
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function generateLesson(nextSection = false) {
+      if (!state.activeId) return;
+      showError("");
+      setBusy(true);
+      els.transformed.textContent = "Generating with Groq…";
+      try {
+        const lesson = nextSection
+          ? await api(`/api/pdfs/${state.activeId}/lesson/next-section`, { method: "POST" })
+          : await api(`/api/pdfs/${state.activeId}/lesson?regenerate=true`);
+        els.original.textContent = lesson.original_excerpt || "";
+        els.transformed.textContent = lesson.transformed || "";
+        await selectPdf(state.activeId);
+      } catch (e) {
+        showError(e.message);
+        els.transformed.textContent = "Lesson generation failed.";
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function setBusy(v) {
+      state.busy = v;
+      [
+        els.btnUpload, els.btnStyle, els.btnLesson, els.btnNextSection,
+        els.btnQuiz, els.btnDelete, els.btnSubmit, els.btnNextQ,
+      ].forEach(b => { if (b) b.disabled = v; });
     }
 
     async function uploadPdf(file) {
       if (!file) return;
-      state.uploading = true;
-      els.btnUpload.disabled = true;
-      els.btnUpload.textContent = "Uploading…";
       showError("");
+      setBusy(true);
+      els.btnUpload.textContent = "Uploading…";
       try {
         const body = new FormData();
         body.append("file", file);
-        const res = await fetch("/api/pdfs", { method: "POST", body });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        const data = await api("/api/pdfs", { method: "POST", body });
         await loadList(data.id);
       } catch (e) {
-        showError(e.message || String(e));
+        showError(e.message);
       } finally {
-        state.uploading = false;
-        els.btnUpload.disabled = false;
+        setBusy(false);
         els.btnUpload.textContent = "+ Upload PDF";
         els.fileInput.value = "";
       }
     }
 
-    async function searchRag() {
-      if (!state.activeId) return;
-      const q = els.query.value.trim();
-      if (!q) return;
-      els.btnSearch.disabled = true;
-      els.hits.textContent = "Searching…";
-      showError("");
-      try {
-        const res = await fetch(
-          `/api/pdfs/${state.activeId}/search?q=${encodeURIComponent(q)}`
-        );
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.detail || "Search failed");
-        if (!data.results || !data.results.length) {
-          els.hits.textContent = "No matching chunks.";
-          return;
-        }
-        els.hits.innerHTML = data.results.map((r, i) => {
-          const dist = r.distance == null ? "?" : r.distance.toFixed(4);
-          const page = r.page == null ? "—" : r.page;
-          return `<div class="hit">
-            <div class="hit-meta">#${i + 1} · chunk ${r.chunk_index} · page ${page} · distance ${dist}</div>
-            <div>${escapeHtml(r.text)}</div>
-          </div>`;
-        }).join("");
-      } catch (e) {
-        els.hits.textContent = "";
-        showError(e.message || String(e));
-      } finally {
-        els.btnSearch.disabled = false;
-      }
-    }
-
-    function escapeHtml(s) {
-      return String(s)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-    }
-
     async function deleteActive() {
       if (!state.activeId) return;
-      if (!confirm("Delete this PDF, its original text, and vector chunks?")) return;
+      if (!confirm("Delete this PDF folder and its vector chunks?")) return;
       showError("");
-      const res = await fetch(`/api/pdfs/${state.activeId}`, { method: "DELETE" });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showError(data.detail || "Delete failed");
-        return;
-      }
+      await api(`/api/pdfs/${state.activeId}`, { method: "DELETE" });
       state.activeId = null;
       await loadList();
     }
 
+    function openModal() {
+      els.modal.classList.add("open");
+    }
+    function closeModal() {
+      els.modal.classList.remove("open");
+      state.attemptId = null;
+      els.quizAnswer.value = "";
+      els.quizResult.hidden = true;
+      els.quizFeedback.hidden = true;
+      els.btnNextQ.hidden = true;
+      els.btnSubmit.hidden = false;
+    }
+
+    async function startQuiz() {
+      if (!state.activeId) return;
+      showError("");
+      setBusy(true);
+      try {
+        const q = await api(`/api/pdfs/${state.activeId}/quiz/next`, { method: "POST" });
+        state.attemptId = q.attempt_id;
+        els.quizMeta.textContent = `${q.style_mode || ""} · ${q.difficulty || "medium"}`;
+        els.quizQuestion.textContent = q.question;
+        els.quizAnswer.value = "";
+        els.quizAnswer.disabled = false;
+        els.quizResult.hidden = true;
+        els.quizFeedback.hidden = true;
+        els.btnNextQ.hidden = true;
+        els.btnSubmit.hidden = false;
+        openModal();
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function submitAnswer() {
+      if (!state.activeId || !state.attemptId) return;
+      showError("");
+      setBusy(true);
+      try {
+        const result = await api(`/api/pdfs/${state.activeId}/quiz/answer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            attempt_id: state.attemptId,
+            answer: els.quizAnswer.value,
+          }),
+        });
+        els.quizAnswer.disabled = true;
+        els.btnSubmit.hidden = true;
+        els.btnNextQ.hidden = false;
+        els.quizResult.hidden = false;
+        els.quizResult.className = "result " + (result.is_correct ? "ok" : "bad");
+        els.quizResult.textContent = result.is_correct
+          ? `Correct (score ${Number(result.score).toFixed(2)})`
+          : `Incorrect (score ${Number(result.score).toFixed(2)})`;
+        els.quizFeedback.hidden = false;
+        els.quizFeedback.textContent = result.feedback_text || result.grader_rationale || "";
+        const hist = await api(`/api/pdfs/${state.activeId}/history`);
+        renderHistory(hist.history || []);
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function nextQuestion() {
+      await startQuiz();
+    }
+
     async function checkHealth() {
       try {
-        const res = await fetch("/api/health");
-        const data = await res.json();
-        if (!res.ok) throw new Error("bad");
-        els.healthText.textContent = `Phase ${data.phase} · ${data.vector_chunks} vectors`;
-        els.dot.className = "dot ok";
+        const data = await api("/api/health");
+        const groq = data.groq_configured ? `Groq ready` : `set GROQ_API_KEY`;
+        els.healthText.textContent = `Phase ${data.phase} · ${groq} · ${data.vector_chunks} vectors`;
+        els.dot.className = "dot " + (data.groq_configured ? "ok" : "warn");
       } catch {
         els.healthText.textContent = "API unreachable";
         els.dot.className = "dot err";
@@ -466,18 +472,23 @@
 
     els.btnUpload.addEventListener("click", () => els.fileInput.click());
     els.fileInput.addEventListener("change", () => uploadPdf(els.fileInput.files[0]));
-    els.btnSearch.addEventListener("click", searchRag);
-    els.query.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") searchRag();
-    });
+    els.btnStyle.addEventListener("click", saveStyle);
+    els.btnLesson.addEventListener("click", () => generateLesson(false));
+    els.btnNextSection.addEventListener("click", () => generateLesson(true));
+    els.btnQuiz.addEventListener("click", startQuiz);
     els.btnDelete.addEventListener("click", deleteActive);
+    els.btnSubmit.addEventListener("click", submitAnswer);
+    els.btnNextQ.addEventListener("click", nextQuestion);
+    els.btnCloseQuiz.addEventListener("click", closeModal);
+    els.modal.addEventListener("click", (e) => { if (e.target === els.modal) closeModal(); });
 
     (async () => {
       await checkHealth();
       try {
+        await loadStyles();
         await loadList();
       } catch (e) {
-        showError(e.message || String(e));
+        showError(e.message);
       }
     })();
   </script>

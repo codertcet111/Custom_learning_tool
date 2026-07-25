@@ -6,14 +6,14 @@ uvicorn[standard]
 pydantic
 python-multipart
 
-# LLM (wired later; required by env pattern from day one)
+# LLM agents (transformer / questioner / grader / feedback)
 langchain
 langchain-core
 langchain-groq
 groq
 
-# RAG / PDF (Phase 1)
+# RAG / PDF ingest
 pypdf
 chromadb
-# Chroma DefaultEmbeddingFunction pulls onnxruntime MiniLM; keep available:
+# Chroma DefaultEmbeddingFunction uses onnxruntime MiniLM
 onnxruntime

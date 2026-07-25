@@ -21,11 +21,12 @@ htmlcov/
 dist/
 build/
 
-# Local app data (PDFs, vector DB, SQLite)
-data/uploads/
+# Local app data (PDF folders + Chroma)
+data/pdfs/
 data/vectordb/
 data/*.db
-!data/uploads/.gitkeep
+data/uploads/
+!data/pdfs/.gitkeep
 !data/vectordb/.gitkeep
 
 # IDE / OS

@@ -1,7 +1,7 @@
 """
 Custom Learning Tool — FastAPI entrypoint.
 
-Phase 1: PDF upload, SQLite original-text store, local Chroma RAG.
+Phases 1–4: upload + folder store + Chroma RAG + learning styles + quiz loop.
 """
 
 from __future__ import annotations
@@ -16,15 +16,17 @@ from fastapi.staticfiles import StaticFiles
 from config import (
     GROQ_MODEL,
     MAX_PDF_PAGES,
-    SQLITE_DB_PATH,
-    UPLOAD_DIR,
+    STORE_DIR,
     VECTOR_DB_DIR,
     ensure_data_dirs,
     groq_configured,
 )
-from db.repository import init_db
 from rag.store import collection_count
+from routers.lessons import router as lessons_router
+from routers.lessons import styles_router
 from routers.pdfs import router as pdfs_router
+from routers.quiz import router as quiz_router
+from storage.file_store import init_store
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -32,17 +34,20 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     ensure_data_dirs()
-    init_db()
+    init_store()
     yield
 
 
 app = FastAPI(
     title="Custom Learning Tool",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+app.include_router(styles_router)
 app.include_router(pdfs_router)
+app.include_router(lessons_router)
+app.include_router(quiz_router)
 
 
 @app.get("/")
@@ -55,12 +60,12 @@ def health() -> dict:
     return {
         "status": "ok",
         "service": "custom-learning-tool",
-        "phase": 1,
+        "phase": 3,
         "groq_configured": groq_configured(),
         "model": GROQ_MODEL,
-        "upload_dir": str(UPLOAD_DIR),
+        "store_dir": str(STORE_DIR),
         "vector_db_dir": str(VECTOR_DB_DIR),
-        "sqlite_db": str(SQLITE_DB_PATH),
+        "storage": "folder+chroma",
         "max_pdf_pages": MAX_PDF_PAGES,
         "vector_chunks": collection_count(),
     }

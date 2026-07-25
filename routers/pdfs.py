@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 from config import PREVIEW_CHARS, RAG_TOP_K
-from db.repository import delete_pdf, get_pdf, list_pdfs
 from rag.retriever import retrieve
 from rag.store import delete_pdf_chunks
 from services.ingest_service import ingest_pdf_file
+from services.quiz_service import public_history
+from storage.file_store import delete_pdf, get_pdf, list_pdfs
 
 router = APIRouter(prefix="/api/pdfs", tags=["pdfs"])
 
@@ -54,6 +53,14 @@ def api_get_pdf(
     return payload
 
 
+@router.get("/{pdf_id}/history")
+def api_get_history(pdf_id: str) -> dict:
+    pdf = get_pdf(pdf_id)
+    if not pdf:
+        raise HTTPException(status_code=404, detail="PDF not found.")
+    return {"pdf_id": pdf_id, "history": public_history(pdf_id)}
+
+
 @router.get("/{pdf_id}/search")
 def api_search_pdf(
     pdf_id: str,
@@ -80,8 +87,5 @@ def api_delete_pdf(pdf_id: str) -> dict:
         raise HTTPException(status_code=404, detail="PDF not found.")
 
     delete_pdf_chunks(pdf_id)
-    path = Path(pdf.storage_path)
-    if path.exists():
-        path.unlink(missing_ok=True)
     delete_pdf(pdf_id)
     return {"deleted": True, "id": pdf_id}

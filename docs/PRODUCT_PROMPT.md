@@ -18,8 +18,9 @@ This is a **prototype**, but core features must be solid enough for a **demo**.
    User uploads a PDF.
 
 2. **Local RAG + original content**  
-   - Implement **RAG** with a **local vector database**.  
-   - Also **save the original PDF text/content** (not only embeddings/chunks).  
+   - Implement **RAG** with a **local vector database (Chroma)**.  
+   - Also **save the original PDF text/content** on disk under `data/pdfs/{id}/` (not only embeddings/chunks).  
+   - Demo app: **no PostgreSQL / SQLite** — folder files for content + chat history; Chroma only for vectors.  
    - RAG is used for retrieval; original text is kept for showing excerpts and grounding.
 
 3. **Learning-style preference (critical product component)**  
