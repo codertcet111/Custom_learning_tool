@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Learning Tool</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --panel-2: #243044;
+      --border: #2e3d52;
+      --text: #e7eef8;
+      --muted: #8fa3b8;
+      --accent: #3d8bfd;
+      --ok: #3d9e6f;
+      --warn: #c9a227;
+      --danger: #d64545;
+      --radius: 10px;
+      --font: "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100%;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex: 1;
+      overflow-x: auto;
+      min-width: 0;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      cursor: pointer;
+      font: inherit;
+      white-space: nowrap;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      background: #1e3a5f;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      cursor: pointer;
+      font: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-danger {
+      border-color: #6b3030;
+      color: #ffb4b4;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--danger); }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .empty, .panel {
+      padding: 1.25rem;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .empty {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 2rem auto;
+      line-height: 1.55;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      font-size: 0.8rem;
+    }
+    .badge.warn {
+      border-color: #6b5a20;
+      color: #e6c76a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 280px;
+    }
+    .card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+    }
+
+    .preview, .hits {
+      flex: 1;
+      overflow: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      color: var(--text);
+      font-size: 0.92rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .search-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font: inherit;
+    }
+
+    .hit {
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 0;
+    }
+    .hit:last-child { border-bottom: 0; }
+    .hit-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .error {
+      color: #ffb4b4;
+      margin: 0.5rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    #file-input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">Custom Learning Tool</div>
+      <div class="tabs" id="tabs"></div>
+      <button class="btn btn-primary" id="btn-upload" type="button">+ Upload PDF</button>
+      <input id="file-input" type="file" accept="application/pdf,.pdf" />
+      <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="health-text">Checking…</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="empty" id="empty">
+        <p><strong style="color:var(--text)">Phase 1 — Upload + local RAG</strong></p>
+        <p>Upload a PDF to extract text, store the original content in SQLite, and index chunks into a local Chroma vector DB. Each PDF opens in its own tab.</p>
+        <p>Use the RAG search box to verify retrieval before learning-style transforms (Phase 2).</p>
+      </section>
+
+      <section class="panel" id="panel" hidden>
+        <div class="actions">
+          <button class="btn btn-danger" id="btn-delete" type="button">Delete PDF</button>
+        </div>
+        <div class="meta" id="meta"></div>
+        <p class="error" id="error" hidden></p>
+        <div class="grid-2">
+          <article class="card">
+            <h2>Original excerpt</h2>
+            <div class="preview" id="preview"></div>
+          </article>
+          <article class="card">
+            <h2>Test RAG retrieval</h2>
+            <div class="search-row">
+              <input id="query" type="text" placeholder="Ask something about this PDF…" />
+              <button class="btn btn-primary" id="btn-search" type="button">Search</button>
+            </div>
+            <div class="hits" id="hits">Run a query to see top matching chunks.</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      pdfs: [],
+      activeId: null,
+      uploading: false,
+    };
+
+    const els = {
+      tabs: document.getElementById("tabs"),
+      empty: document.getElementById("empty"),
+      panel: document.getElementById("panel"),
+      meta: document.getElementById("meta"),
+      preview: document.getElementById("preview"),
+      hits: document.getElementById("hits"),
+      query: document.getElementById("query"),
+      error: document.getElementById("error"),
+      healthText: document.getElementById("health-text"),
+      dot: document.getElementById("dot"),
+      fileInput: document.getElementById("file-input"),
+      btnUpload: document.getElementById("btn-upload"),
+      btnSearch: document.getElementById("btn-search"),
+      btnDelete: document.getElementById("btn-delete"),
+    };
+
+    function showError(msg) {
+      if (!msg) {
+        els.error.hidden = true;
+        els.error.textContent = "";
+        return;
+      }
+      els.error.hidden = false;
+      els.error.textContent = msg;
+    }
+
+    function renderTabs() {
+      els.tabs.innerHTML = "";
+      for (const pdf of state.pdfs) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (pdf.id === state.activeId ? " active" : "");
+        btn.textContent = pdf.title || pdf.filename;
+        btn.title = pdf.filename;
+        btn.addEventListener("click", () => selectPdf(pdf.id));
+        els.tabs.appendChild(btn);
+      }
+    }
+
+    async function loadList(preferredId) {
+      const res = await fetch("/api/pdfs");
+      if (!res.ok) throw new Error("Failed to list PDFs");
+      state.pdfs = await res.json();
+      const nextId = preferredId
+        || (state.activeId && state.pdfs.some(p => p.id === state.activeId) ? state.activeId : null)
+        || (state.pdfs[0] && state.pdfs[0].id)
+        || null;
+      renderTabs();
+      if (nextId) await selectPdf(nextId);
+      else {
+        state.activeId = null;
+        els.empty.hidden = false;
+        els.panel.hidden = true;
+      }
+    }
+
+    async function selectPdf(id) {
+      showError("");
+      state.activeId = id;
+      renderTabs();
+      const res = await fetch(`/api/pdfs/${id}`);
+      if (!res.ok) {
+        showError("Could not load PDF details.");
+        return;
+      }
+      const pdf = await res.json();
+      els.empty.hidden = true;
+      els.panel.hidden = false;
+
+      const badges = [
+        `${pdf.pages_indexed}/${pdf.page_count} pages indexed`,
+        `${pdf.chunk_count} chunks`,
+        `${pdf.char_count} chars`,
+      ];
+      els.meta.innerHTML = badges.map(b => `<span class="badge">${b}</span>`).join("");
+      if (pdf.truncated) {
+        els.meta.innerHTML += `<span class="badge warn">Truncated to first pages (demo cap)</span>`;
+      }
+
+      els.preview.textContent = pdf.original_preview
+        + (pdf.original_preview_truncated ? "\n\n… (preview truncated)" : "");
+      els.hits.textContent = "Run a query to see top matching chunks.";
+      els.query.value = "";
+    }
+
+    async function uploadPdf(file) {
+      if (!file) return;
+      state.uploading = true;
+      els.btnUpload.disabled = true;
+      els.btnUpload.textContent = "Uploading…";
+      showError("");
+      try {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch("/api/pdfs", { method: "POST", body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        await loadList(data.id);
+      } catch (e) {
+        showError(e.message || String(e));
+      } finally {
+        state.uploading = false;
+        els.btnUpload.disabled = false;
+        els.btnUpload.textContent = "+ Upload PDF";
+        els.fileInput.value = "";
+      }
+    }
+
+    async function searchRag() {
+      if (!state.activeId) return;
+      const q = els.query.value.trim();
+      if (!q) return;
+      els.btnSearch.disabled = true;
+      els.hits.textContent = "Searching…";
+      showError("");
+      try {
+        const res = await fetch(
+          `/api/pdfs/${state.activeId}/search?q=${encodeURIComponent(q)}`
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Search failed");
+        if (!data.results || !data.results.length) {
+          els.hits.textContent = "No matching chunks.";
+          return;
+        }
+        els.hits.innerHTML = data.results.map((r, i) => {
+          const dist = r.distance == null ? "?" : r.distance.toFixed(4);
+          const page = r.page == null ? "—" : r.page;
+          return `<div class="hit">
+            <div class="hit-meta">#${i + 1} · chunk ${r.chunk_index} · page ${page} · distance ${dist}</div>
+            <div>${escapeHtml(r.text)}</div>
+          </div>`;
+        }).join("");
+      } catch (e) {
+        els.hits.textContent = "";
+        showError(e.message || String(e));
+      } finally {
+        els.btnSearch.disabled = false;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    async function deleteActive() {
+      if (!state.activeId) return;
+      if (!confirm("Delete this PDF, its original text, and vector chunks?")) return;
+      showError("");
+      const res = await fetch(`/api/pdfs/${state.activeId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(data.detail || "Delete failed");
+        return;
+      }
+      state.activeId = null;
+      await loadList();
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        if (!res.ok) throw new Error("bad");
+        els.healthText.textContent = `Phase ${data.phase} · ${data.vector_chunks} vectors`;
+        els.dot.className = "dot ok";
+      } catch {
+        els.healthText.textContent = "API unreachable";
+        els.dot.className = "dot err";
+      }
+    }
+
+    els.btnUpload.addEventListener("click", () => els.fileInput.click());
+    els.fileInput.addEventListener("change", () => uploadPdf(els.fileInput.files[0]));
+    els.btnSearch.addEventListener("click", searchRag);
+    els.query.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchRag();
+    });
+    els.btnDelete.addEventListener("click", deleteActive);
+
+    (async () => {
+      await checkHealth();
+      try {
+        await loadList();
+      } catch (e) {
+        showError(e.message || String(e));
+      }
+    })();
+  </script>
+</body>
+</html>

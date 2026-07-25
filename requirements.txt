@@ -1,0 +1,19 @@
+# Custom Learning Tool — FastAPI + Groq + local RAG prototype
+# Recommended Groq model (set in .env): llama-3.3-70b-versatile
+python-dotenv
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+
+# LLM (wired later; required by env pattern from day one)
+langchain
+langchain-core
+langchain-groq
+groq
+
+# RAG / PDF (Phase 1)
+pypdf
+chromadb
+# Chroma DefaultEmbeddingFunction pulls onnxruntime MiniLM; keep available:
+onnxruntime
